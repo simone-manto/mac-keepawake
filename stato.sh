@@ -24,6 +24,9 @@ fi
 stato="$(pmset -g 2>/dev/null | awk '/SleepDisabled/{print $2}')"
 if [ "${stato:-0}" = "1" ]; then
   echo "  metodo 2  ⚡️ ON    — coperchio chiuso e batteria: il Mac NON dormira'. Ricordati di spegnerlo (F5)."
+  if ! pgrep -f "caffeinate -dimsu" >/dev/null 2>&1; then
+    echo "            ⚠️  manca 'caffeinate -dimsu': lo schermo si spegnera' e si blocchera' (l'app in barra lo riavvia)"
+  fi
 else
   echo "  metodo 2  ☕️ OFF   — sonno normale: chiudendo il coperchio il Mac si addormenta"
 fi

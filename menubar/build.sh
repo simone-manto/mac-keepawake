@@ -22,7 +22,9 @@ fi
 
 echo "compilo MenuBarExtra.swift..."
 mkdir -p "$BIN"
-swiftc -O -parse-as-library -o "$BIN/keepawake-menubar" "$QUI/MenuBarExtra.swift"
+# target esplicito: senza, swiftc puo' scegliere un minos piu' nuovo del
+# sistema in uso e LaunchServices rifiuta l'app (errore -10825)
+swiftc -O -parse-as-library -target "$(uname -m)-apple-macos13.0" -o "$BIN/keepawake-menubar" "$QUI/MenuBarExtra.swift"
 
 echo "creo il bundle $APP..."
 rm -rf "$APP"

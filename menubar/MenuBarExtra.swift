@@ -36,8 +36,35 @@ final class KeepAwakeModel: ObservableObject {
                 }
             }
             active = (state == 1)
+            if active { ensureCaffeinate() }
         } catch {
             log("pmset errore: \(error)")
+        }
+    }
+
+    // SleepDisabled sopravvive a tutto, il `caffeinate -dimsu` del toggle no:
+    // se muore (kill, riavvio di Karabiner...) resta un ⚡️ che mente, con lo
+    // schermo che si spegne e si blocca. Se manca, lo si riavvia.
+    func ensureCaffeinate() {
+        let check = Process()
+        check.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
+        check.arguments = ["-f", "caffeinate -dimsu"]
+        check.standardOutput = Pipe()
+        check.standardError = Pipe()
+        guard (try? check.run()) != nil else { return }
+        check.waitUntilExit()
+        if check.terminationStatus == 0 { return }
+
+        // stessa riga di comando del toggle, cosi' il suo pkill la trova
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", "nohup caffeinate -dimsu >/dev/null 2>&1 &"]
+        do {
+            try p.run()
+            p.waitUntilExit()
+            log("caffeinate -dimsu assente con SleepDisabled=1: riavviato")
+        } catch {
+            log("riavvio caffeinate errore: \(error)")
         }
     }
 
